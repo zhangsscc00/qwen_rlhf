@@ -1,0 +1,48 @@
+seed: 42
+language: python
+
+commitpack:
+  enabled: true
+  source: hf
+  max_examples: 2000
+  allowed_licenses:
+    - mit
+    - apache-2.0
+    - bsd-2-clause
+    - bsd-3-clause
+    - isc
+    - python-2.0
+    - mpl-2.0
+    - cc0-1.0
+
+instructcoder:
+  enabled: false
+  max_examples: 200
+
+filters:
+  require_same_path: true
+  max_old_chars: 14000
+  max_new_chars: 14000
+  min_old_chars: 40
+  min_new_chars: 40
+  min_changed_lines: 1
+  max_changed_lines: 80
+  max_hunks: 4
+  context_lines: 3
+  reject_subject_patterns:
+    - "^merge\\b"
+    - "^revert\\b"
+    - "^release\\b"
+    - "^bump\\b"
+    - "^chore\\b"
+    - "^format\\b"
+    - "^fmt\\b"
+    - "^lint\\b"
+
+split:
+  train_ratio: 0.98
+
+output:
+  train_path: data/processed/semisynth_train.jsonl
+  valid_path: data/processed/semisynth_valid.jsonl
+  stats_path: data/processed/semisynth_stats.json

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+
+models/
+artifacts/
+logs/
+qwen_tmp/
+
+data/raw/
+data/processed/gold_preds_sample.jsonl
+
+.DS_Store
+Thumbs.db

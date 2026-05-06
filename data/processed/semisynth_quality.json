@@ -1,0 +1,10 @@
+{
+  "num_rows": 985,
+  "avg_changed_lines": 7.2,
+  "max_changed_lines": 70,
+  "avg_hunks": 1.27,
+  "max_hunks": 4,
+  "sources": {
+    "commitpackft": 985
+  }
+}

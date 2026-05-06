@@ -1,0 +1,17 @@
+transformers
+datasets
+peft
+trl
+accelerate
+huggingface_hub
+modelscope
+safetensors
+sentencepiece
+pyyaml
+tqdm
+rich
+numpy
+orjson
+evaluate
+tree_sitter
+tree_sitter_languages
