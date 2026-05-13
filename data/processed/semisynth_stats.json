@@ -1,5 +1,13 @@
 {
-  "keep_train": 967,
-  "keep_valid": 18,
-  "total_kept": 985
+  "keep_train": 1965,
+  "reject_subject_pattern": 43,
+  "reject_license": 251,
+  "reject_syntax": 203,
+  "keep_valid": 35,
+  "reject_patch_build": 98,
+  "reject_old_size": 30,
+  "reject_secret_like": 3,
+  "reject_new_size": 2,
+  "reject_changed_lines": 1,
+  "total_kept": 2000
 }

@@ -9,8 +9,21 @@ from .instructions import synthesize_instruction
 from .patching import apply_hunks, changed_line_count, format_patch, hunks_to_changes, make_hunks, parse_patch
 
 
+SECRET_LIKE_PATTERNS = [
+    re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
+    re.compile(r"\baws_access_key_id\b", re.IGNORECASE),
+    re.compile(r"\baws_secret_access_key\b", re.IGNORECASE),
+    re.compile(r"\bAWS_ACCESS_KEY_ID\b"),
+    re.compile(r"\bAWS_SECRET_ACCESS_KEY\b"),
+]
+
+
 def _lower(x: Any) -> str:
     return str(x or "").strip().lower()
+
+
+def _looks_secret_like(text: str) -> bool:
+    return any(pattern.search(text) for pattern in SECRET_LIKE_PATTERNS)
 
 
 def stable_split(key: str, train_ratio: float) -> str:
@@ -38,6 +51,10 @@ def filter_commitpack_sample(sample: dict, cfg: dict) -> tuple[bool, str]:
         return False, "new_size"
     if "\x00" in old_code or "\x00" in new_code:
         return False, "binary_like"
+    if _looks_secret_like(old_code) or _looks_secret_like(new_code):
+        return False, "secret_like"
+    if not (_is_python(old_code) and _is_python(new_code)):
+        return False, "syntax"
 
     allowed = {_lower(x) for x in cfg["commitpack"]["allowed_licenses"]}
     if allowed and license_name and license_name not in allowed:
@@ -101,13 +118,13 @@ def build_commitpack_record(sample: dict, cfg: dict) -> dict | None:
     return {
         "id": key,
         "split": split,
-        "source": "commitpackft",
+        "source": old_code,
+        "dataset_source": "commitpackft",
         "language": "python",
         "file_path": file_path,
         "instruction": instruction,
         "before_code": old_code,
         "after_code": new_code,
-        "source": old_code,
         "input_patch": patch,
         "changes": changes,
         "target_updated": new_code,
@@ -175,13 +192,13 @@ def build_instructcoder_record(sample: dict, cfg: dict, index: int) -> dict | No
     return {
         "id": key,
         "split": split,
-        "source": "instructcoder",
+        "source": before_code,
+        "dataset_source": "instructcoder",
         "language": "python",
         "file_path": "instructcoder_sample.py",
-        "instruction": instruction.rstrip(".") + ". Return only SEARCH/REPLACE hunks. Do not add explanations.",
+        "instruction": instruction.rstrip(".") + ". Apply the provided update patch. Do not add explanations.",
         "before_code": before_code,
         "after_code": after_code,
-        "source": before_code,
         "input_patch": patch,
         "changes": changes,
         "target_updated": after_code,

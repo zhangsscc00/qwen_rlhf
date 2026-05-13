@@ -22,6 +22,7 @@ data/raw/
 
 # Scratch / pilot artifacts (keep curated processed sets tracked)
 data/processed/gold_preds_sample.jsonl
+data/processed/gold_preds_*.jsonl
 data/processed/smoke_*.jsonl
 
 # Local IDE / OS

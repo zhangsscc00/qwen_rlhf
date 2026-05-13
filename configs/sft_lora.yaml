@@ -1,7 +1,7 @@
 model_name_or_path: models/Qwen2.5-Coder-3B-Instruct-ms
 train_file: data/processed/semisynth_train.jsonl
 valid_file: data/processed/semisynth_valid.jsonl
-output_dir: artifacts/qwen25coder3b_diffhunk_sft
+output_dir: artifacts/qwen25coder3b_fastapply_sft
 max_length: 4096
 seed: 42
 

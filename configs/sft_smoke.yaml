@@ -1,8 +1,8 @@
 model_name_or_path: models/Qwen2.5-Coder-3B-Instruct-ms
 train_file: data/processed/smoke_train.jsonl
 valid_file: data/processed/smoke_valid.jsonl
-output_dir: artifacts/smoke_sft
-max_length: 2048
+output_dir: artifacts/smoke_fastapply_sft
+max_length: 4096
 seed: 42
 lora:
   r: 16

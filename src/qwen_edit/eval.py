@@ -46,7 +46,10 @@ def score_prediction(sample: dict, prediction: str) -> dict:
             "minimality": 0.0,
         }
 
-    before_code = sample.get("source", sample["before_code"])
+    source_value = sample.get("source")
+    if source_value in {"commitpackft", "instructcoder"}:
+        source_value = sample.get("before_code")
+    before_code = source_value if source_value is not None else sample["before_code"]
     after_code = sample.get("target_updated", sample["after_code"])
     updated_norm = _normalize_newlines(updated)
     after_norm = _normalize_newlines(after_code)

@@ -1,8 +1,8 @@
-model_name_or_path: artifacts/qwen25coder3b_diffhunk_sft
+model_name_or_path: artifacts/qwen25coder3b_fastapply_sft
 train_file: data/processed/semisynth_valid.jsonl
-output_dir: artifacts/qwen25coder3b_diffhunk_grpo
+output_dir: artifacts/qwen25coder3b_fastapply_grpo
 max_prompt_length: 3072
-max_completion_length: 768
+max_completion_length: 4096
 num_generations: 4
 seed: 42
 

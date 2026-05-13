@@ -23,7 +23,7 @@ def parse_args():
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--max-samples", type=int, default=20)
-    parser.add_argument("--max-new-tokens", type=int, default=768)
+    parser.add_argument("--max-new-tokens", type=int, default=4096)
     return parser.parse_args()
 
 

@@ -14,7 +14,10 @@ def _block_text(text: str) -> str:
 
 def render_user_prompt(sample: dict[str, Any]) -> str:
     language = sample.get("language", "python")
-    source = _block_text(sample.get("source", sample.get("before_code", "")))
+    source_value = sample.get("source")
+    if source_value in {"commitpackft", "instructcoder"}:
+        source_value = sample.get("before_code", "")
+    source = _block_text(source_value if source_value is not None else sample.get("before_code", ""))
     patch = _block_text(sample.get("input_patch", sample.get("target_patch", "")))
     return (
         "Please apply patch to source below.\n\n"

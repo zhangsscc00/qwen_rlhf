@@ -1,10 +1,13 @@
 {
-  "num_rows": 985,
-  "avg_changed_lines": 7.2,
-  "max_changed_lines": 70,
-  "avg_hunks": 1.27,
+  "num_rows": 2000,
+  "train": 1965,
+  "valid": 35,
+  "avg_changed_lines": 7.63,
+  "max_changed_lines": 76,
+  "avg_hunks": 1.28,
   "max_hunks": 4,
   "sources": {
-    "commitpackft": 985
-  }
+    "commitpackft": 2000
+  },
+  "format": "FastApply source + <hunk> SEARCH/REPLACE patch -> <updated> full source"
 }
