@@ -39,11 +39,7 @@ def synthesize_instruction(
         action = f"Update {base}"
 
     scope_hint = "Keep the change localized." if changed_lines <= 20 else "Preserve unrelated code."
-    hunk_hint = (
-        "Return a single focused SEARCH/REPLACE hunk."
-        if num_hunks == 1
-        else f"Return {num_hunks} SEARCH/REPLACE hunks only."
-    )
+    hunk_hint = "Apply the provided update patch exactly."
     return (
         f"Edit `{base}`: {action}. "
         f"{scope_hint} {hunk_hint} Do not add explanations."

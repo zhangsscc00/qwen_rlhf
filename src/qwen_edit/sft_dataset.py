@@ -4,23 +4,36 @@ from typing import Any
 
 
 SYSTEM_PROMPT = (
-    "You are a precise code editing model. "
-    "Given an edit request and the current file, return only SEARCH/REPLACE diff hunks. "
-    "Do not explain your answer."
+    "You are a coding assistant specialized in merging code updates."
 )
 
 
+def _block_text(text: str) -> str:
+    return text if text.endswith("\n") else text + "\n"
+
+
 def render_user_prompt(sample: dict[str, Any]) -> str:
+    language = sample.get("language", "python")
+    source = _block_text(sample.get("source", sample.get("before_code", "")))
+    patch = _block_text(sample.get("input_patch", sample.get("target_patch", "")))
     return (
-        f"Instruction:\n{sample['instruction']}\n\n"
-        f"Language: {sample['language']}\n"
-        f"File: {sample['file_path']}\n\n"
-        "Current file content:\n"
-        "```python\n"
-        f"{sample['before_code']}\n"
-        "```\n\n"
-        "Return only SEARCH/REPLACE hunks for this file."
+        "Please apply patch to source below.\n\n"
+        "Source Code\n"
+        f"~~~{language}\n"
+        f"{source}"
+        "~~~\n\n"
+        "Update Patch\n"
+        f"~~~{language}\n"
+        f"{patch}"
+        "~~~\n\n"
+        "If conflicts or ambiguities arise, resolve them intelligently. "
+        "Output your final result within <updated> tags."
     )
+
+
+def render_target(sample: dict[str, Any]) -> str:
+    updated = sample.get("target_updated", sample.get("after_code", ""))
+    return f"<updated>\n{updated}</updated>"
 
 
 def tokenize_sample(tokenizer, sample: dict[str, Any], max_length: int) -> dict[str, Any]:
@@ -33,7 +46,7 @@ def tokenize_sample(tokenizer, sample: dict[str, Any], max_length: int) -> dict[
         tokenize=False,
         add_generation_prompt=True,
     )
-    answer = sample["target_patch"] + (tokenizer.eos_token or "")
+    answer = render_target(sample) + (tokenizer.eos_token or "")
     full_text = prompt + answer
 
     full = tokenizer(

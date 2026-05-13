@@ -1,0 +1,38 @@
+model_name_or_path: models/Qwen2.5-Coder-3B-Instruct-ms
+train_file: data/processed/smoke_train.jsonl
+valid_file: data/processed/smoke_valid.jsonl
+output_dir: artifacts/smoke_sft
+max_length: 2048
+seed: 42
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_compute_dtype: bfloat16
+  bnb_4bit_use_double_quant: true
+training:
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0002
+  weight_decay: 0.01
+  warmup_ratio: 0.03
+  num_train_epochs: 1
+  logging_steps: 1
+  eval_steps: 1000
+  save_steps: 1000
+  save_total_limit: 1
+  lr_scheduler_type: cosine
+  bf16: true
+  gradient_checkpointing: true

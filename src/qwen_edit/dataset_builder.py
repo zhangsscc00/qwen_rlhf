@@ -6,7 +6,7 @@ import re
 from typing import Any
 
 from .instructions import synthesize_instruction
-from .patching import apply_hunks, changed_line_count, format_patch, make_hunks
+from .patching import apply_hunks, changed_line_count, format_patch, hunks_to_changes, make_hunks, parse_patch
 
 
 def _lower(x: Any) -> str:
@@ -78,8 +78,13 @@ def build_commitpack_record(sample: dict, cfg: dict) -> dict | None:
         return None
 
     patch = format_patch(file_path, hunks)
+    changes = hunks_to_changes(hunks)
     applied, success, reason = apply_hunks(old_code, hunks)
     if not success or applied != new_code:
+        return None
+    _, parsed_hunks = parse_patch(patch)
+    parsed_applied, parsed_success, _ = apply_hunks(old_code, parsed_hunks)
+    if not parsed_success or parsed_applied != new_code:
         return None
 
     changed = changed_line_count(old_code, new_code)
@@ -102,6 +107,10 @@ def build_commitpack_record(sample: dict, cfg: dict) -> dict | None:
         "instruction": instruction,
         "before_code": old_code,
         "after_code": new_code,
+        "source": old_code,
+        "input_patch": patch,
+        "changes": changes,
+        "target_updated": new_code,
         "target_patch": patch,
         "metadata": {
             "commit": sample.get("commit"),
@@ -152,8 +161,13 @@ def build_instructcoder_record(sample: dict, cfg: dict, index: int) -> dict | No
         return None
 
     patch = format_patch("instructcoder_sample.py", hunks)
+    changes = hunks_to_changes(hunks)
     applied, success, _ = apply_hunks(before_code, hunks)
     if not success or applied != after_code:
+        return None
+    _, parsed_hunks = parse_patch(patch)
+    parsed_applied, parsed_success, _ = apply_hunks(before_code, parsed_hunks)
+    if not parsed_success or parsed_applied != after_code:
         return None
 
     key = f"instructcoder::{index}"
@@ -167,6 +181,10 @@ def build_instructcoder_record(sample: dict, cfg: dict, index: int) -> dict | No
         "instruction": instruction.rstrip(".") + ". Return only SEARCH/REPLACE hunks. Do not add explanations.",
         "before_code": before_code,
         "after_code": after_code,
+        "source": before_code,
+        "input_patch": patch,
+        "changes": changes,
+        "target_updated": after_code,
         "target_patch": patch,
         "metadata": {
             "changed_lines": changed,

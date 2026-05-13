@@ -6,9 +6,13 @@ from dataclasses import dataclass
 
 
 PATCH_HEADER_RE = re.compile(r"^###\s*FILE:\s*(.+)$", re.MULTILINE)
-PATCH_BLOCK_RE = re.compile(
-    r"<<< SEARCH\n(.*?)\n===\n(.*?)\n>>> REPLACE",
-    re.DOTALL,
+LEGACY_PATCH_BLOCK_RE = re.compile(
+    r"^<<< SEARCH\r?\n(.*?)^===\r?\n(.*?)^>>> REPLACE\s*$",
+    re.DOTALL | re.MULTILINE,
+)
+FASTAPPLY_HUNK_RE = re.compile(
+    r"<hunk>\s*^<<<<<<< SEARCH\r?\n(.*?)^=======\r?\n(.*?)^>>>>>>> REPLACE\s*</hunk>",
+    re.DOTALL | re.MULTILINE,
 )
 
 
@@ -48,22 +52,62 @@ def make_hunks(
 
 
 def format_patch(file_path: str, hunks: list[PatchHunk]) -> str:
+    """Format hunks in the FastApply training/input format.
+
+    ``file_path`` is accepted for backward compatibility with the older
+    patch-generator dataset builder, but FastApply itself receives only source
+    code plus update hunks, not a filename header.
+    """
+    del file_path
+    return format_fastapply_patch(hunks)
+
+
+def format_legacy_patch(file_path: str, hunks: list[PatchHunk]) -> str:
     parts = [f"### FILE: {file_path}"]
     for hunk in hunks:
+        search = hunk.search if hunk.search.endswith("\n") else hunk.search + "\n"
+        replace = hunk.replace if hunk.replace.endswith("\n") else hunk.replace + "\n"
         parts.append(
             "<<< SEARCH\n"
-            f"{hunk.search}"
+            f"{search}"
             "===\n"
-            f"{hunk.replace}"
+            f"{replace}"
             ">>> REPLACE"
         )
     return "\n".join(parts).strip() + "\n"
 
 
+def format_fastapply_patch(hunks: list[PatchHunk]) -> str:
+    parts = []
+    for hunk in hunks:
+        search = hunk.search if hunk.search.endswith("\n") else hunk.search + "\n"
+        replace = hunk.replace if hunk.replace.endswith("\n") else hunk.replace + "\n"
+        parts.append(
+            "<hunk>\n"
+            "<<<<<<< SEARCH\n"
+            f"{search}"
+            "=======\n"
+            f"{replace}"
+            ">>>>>>> REPLACE\n"
+            "</hunk>"
+        )
+    return "\n".join(parts).strip() + "\n"
+
+
+def hunks_to_changes(hunks: list[PatchHunk]) -> list[dict[str, str]]:
+    return [{"old": hunk.search, "new": hunk.replace} for hunk in hunks]
+
+
+def changes_to_hunks(changes: list[dict[str, str]]) -> list[PatchHunk]:
+    return [PatchHunk(search=str(change["old"]), replace=str(change["new"])) for change in changes]
+
+
 def parse_patch(text: str) -> tuple[str | None, list[PatchHunk]]:
     header = PATCH_HEADER_RE.search(text)
     file_path = header.group(1).strip() if header else None
-    hunks = [PatchHunk(search=a, replace=b) for a, b in PATCH_BLOCK_RE.findall(text)]
+    hunks = [PatchHunk(search=a, replace=b) for a, b in FASTAPPLY_HUNK_RE.findall(text)]
+    if not hunks:
+        hunks = [PatchHunk(search=a, replace=b) for a, b in LEGACY_PATCH_BLOCK_RE.findall(text)]
     return file_path, hunks
 
 

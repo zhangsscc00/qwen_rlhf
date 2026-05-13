@@ -1,14 +1,43 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
 
+# Weights & training outputs (large)
 models/
 artifacts/
 logs/
 qwen_tmp/
+downloads/
 
+# Dataset caches (re-download / rebuild with scripts)
 data/raw/
-data/processed/gold_preds_sample.jsonl
 
+# Scratch / pilot artifacts (keep curated processed sets tracked)
+data/processed/gold_preds_sample.jsonl
+data/processed/smoke_*.jsonl
+
+# Local IDE / OS
 .DS_Store
 Thumbs.db
+.idea/
+*.swp
+*.swo
+
+# Secrets
+.env
+.env.*
+
+# Ad-hoc screenshots (not project source)
+images/
+
+# HF / torch caches if placed under repo
+.cache/
+hub/
